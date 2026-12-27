@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart PM – הדגמה</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6fb;color:#14293f;font:15px/1.45 Assistant,"Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:40px;padding:0 16px;border-radius:9px;border:1px solid #cdd9e6;background:#fff;font-weight:700;cursor:pointer}
+button.primary{background:#1757b8;border-color:#1757b8;color:#fff}
+button.link{border:0;background:none;color:#1757b8;padding:0;min-height:32px}
+:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+#app{display:flex;min-height:100vh}
+aside{width:240px;flex:none;background:#11273f;color:#dbe6f2;padding:20px 12px;display:flex;flex-direction:column;gap:14px}
+aside select{width:100%;min-height:42px;border-radius:9px;padding:0 8px;background:#1b3554;color:#fff;border:1px solid #35506d}
+aside button{background:none;border:0;color:#f1f6fb;text-align:right;display:flex;justify-content:space-between;align-items:center}
+aside button.on{background:#1f5590}
+.count{background:#35506d;border-radius:10px;padding:0 8px;font-size:13px}
+.col{flex:1;min-width:0}
+header{background:#fff;border-bottom:1px solid #dce5ef;padding:10px 28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+main{padding:22px 28px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:30px}h2{margin:0;font-size:19px}h3{margin:0;font-size:16px}
+.card{background:#fff;border:1px solid #dce5ef;border-radius:14px;padding:16px 20px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.grow{flex:1 1 220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;align-items:start}
+.line{border-top:1px solid #e3eaf2;padding:10px 0;margin-top:8px}
+.muted{color:#52667b;font-size:14px}
+.big{font-size:28px;font-weight:800}
+.pill{border-radius:20px;padding:2px 12px;font-size:13px;font-weight:700;white-space:nowrap;display:inline-block}
+.red{background:#fbe4e1;color:#8f2219}.amber{background:#fdf1cf;color:#714b00}.blue{background:#e0edfc;color:#0f4a9c}.grey{background:#e9edf1;color:#465a6f}.green{background:#dcf1e8;color:#0c5c40}
+.banner{background:#e6f0fc;border-radius:12px;padding:10px 18px}
+.bar{height:8px;background:#dfe8f2;border-radius:4px}.bar i{display:block;height:8px;border-radius:4px;background:#1757b8;max-width:100%}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:8px;border-bottom:1px solid #e3eaf2;vertical-align:top}
+.steps{display:flex;gap:6px;overflow-x:auto;padding-top:14px}
+.step{flex:1 0 120px;text-align:center;border-top:4px solid #dce5ef;padding-top:8px}
+.step.done{border-color:#12805c}.step.now{border-color:#1757b8}.step.late{border-color:#b3261e}
+.track{position:relative;height:22px;background:#f2f6fb;border-radius:6px;min-width:260px}
+.track i{position:absolute;top:4px;height:14px;border-radius:4px}
+dialog{border:0;border-radius:14px;padding:22px;width:min(480px,94vw);color:inherit}
+dialog::backdrop{background:#0b1b2c99}
+label.f{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-weight:700;font-size:14px}
+label.f input,label.f select,label.f textarea,.in{min-height:40px;border:1px solid #cdd9e6;border-radius:8px;padding:6px 10px;background:#fff;font-weight:400}
+.err{color:#a32a20;font-weight:700;min-height:20px;margin-top:8px}
+#toast{position:fixed;bottom:16px;left:16px;background:#11273f;color:#fff;border-radius:9px;padding:10px 18px}
+.report{max-width:820px}
+@media(max-width:760px){#app{flex-direction:column}aside{width:100%}.two{grid-template-columns:1fr}main,header{padding-inline:14px}}
+@media print{aside,header,.noprint,#toast{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const TODAY='2026-12-27', KEY='smartpm-demo-v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>d?d.split('-').reverse().join('.'):'חסר';
+const days=d=>Math.round((Date.parse(d)-Date.parse(TODAY))/864e5);
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const STATUS=['טרם התחיל','בתהליך','ממתין לגורם חיצוני','חסום','הושלם'];
+const SEV=['נמוכה','בינונית','גבוהה','קריטית'];
+
+function seed(){
+  const ms=(name,date,done)=>({name,date,done});
+  const task=(id,name,owner,due,status,pct,planned,blocker='',priority='בינונית')=>({id,name,owner,opened:'2026-11-02',due,status,pct,planned,blocker,priority});
+  const hrs=(taskId,person,date,hours)=>({taskId,person,date,hours,note:''});
+  const orion={id:'p1',code:'IMP-026',name:'אוריון לוגיסטיקה',title:'הטמעת ERP',client:'אוריון לוגיסטיקה',manager:'נועה כהן',phase:'בדיקות קבלה',goLive:'2027-02-01',budget:80,
+    gantt:{date:'2026-12-24',note:'היעד הבא זז ב-4 ימים מהגרסה הקודמת'},
+    milestones:[ms('התנעת הפרויקט','2026-11-02',true),ms('אישור אפיון ותהליכים','2026-11-18',true),ms('השלמת הקמה והסבה ראשונית','2026-12-21',true),ms('חתימה על בדיקות קבלה','2027-01-11',false),ms('עלייה לאוויר','2027-02-01',false)],
+    tasks:[task(1,'טיוב נתוני ספקים','עידו לוי','2026-12-25','חסום',20,20,'מסירת נתוני הספקים','גבוהה'),task(2,'אישור תרחישי בדיקות קבלה','נועה כהן','2026-12-27','בתהליך',40,10),task(3,'הכנת סביבת הדרכה','מיה רז','2026-12-30','טרם התחיל',0,12),task(4,'בדיקת התאמות מלאי','דניאל שחר','2027-01-02','טרם התחיל',0,8),task(5,'אפיון תהליכי מחסן','נועה כהן','2026-11-18','הושלם',100,14),task(6,'הסבה ראשונית','עידו לוי','2026-12-21','הושלם',100,16)],
+    risks:[{id:1,text:'עיכוב במסירת נתוני ספקים',owner:'עידו לוי',severity:'גבוהה',due:'2026-12-31',plan:'תיאום מועד מסירה מחייב',open:true},{id:2,text:'זמינות משתמשי מפתח לבדיקות',owner:'נועה כהן',severity:'בינונית',due:'2026-12-29',plan:'',open:true}],
+    meetings:[{title:'ישיבת סטטוס שבועית',date:'2026-12-24',shared:false,summary:'הוסכם להתחיל בדיקות במחסן הראשי. מסירת נתוני הספקים עדיין חוסמת את ההסבה המלאה.'},{title:'סדנת תרחישי מלאי',date:'2026-12-21',shared:true,summary:'הוצגו תרחישי קליטה, ניפוק והתאמת ספירות. הוחלט לכלול חריגות אצווה בבדיקות.'}],
+    hours:[hrs(5,'נועה כהן','2026-11-17',14),hrs(6,'עידו לוי','2026-12-08',18),hrs(1,'עידו לוי','2026-12-22',10.5),hrs(2,'נועה כהן','2026-12-23',6)],
+    materials:{'תיקיות לקוח':['אפיון מפורט','תוכנית עבודה','תוכנית בדיקות','חומרי הדרכה'],'מצגות':['מצגת התנעה','מצגת ועדת היגוי']},
+    contacts:[['רון אביב','מנהל תפעול'],['טל מורן','מנהלת מחסן'],['גיא ברק','מנהל מערכות מידע'],['שיר אלון','רכשת'],['אורי דגן','חשב']].map((c,i)=>({name:c[0],role:c[1],phone:'050-000000'+i,email:'contact'+(i+1)+'@example.com'})),
+    changes:[{id:1,text:'דחיית "חתימה על בדיקות קבלה" ל-15.01.2027',source:'ישיבת סטטוס שבועית, 24.12.2026',kind:'milestone',index:3,value:'2027-01-15',state:'pending'},{id:2,text:'סגירת המשימה "אישור תרחישי בדיקות קבלה"',source:'ישיבת סטטוס שבועית, 24.12.2026',kind:'task',index:2,value:'הושלם',state:'pending'}]};
+  const blank=o=>({milestones:[],tasks:[],risks:[],meetings:[],hours:[],materials:{},contacts:[],changes:[],gantt:null,...o});
+  return {current:'p1',view:'overview',detail:false,
+    plans:{'אוריון לוגיסטיקה':{retainer:20,budget:null},'נופר מזון':{retainer:null,budget:200},'גלים אנרגיה':{retainer:null,budget:null}},
+    projects:[orion,
+      blank({id:'p2',code:'IMP-031',name:'נופר מזון',title:'מערכת ניהול מלאי',client:'נופר מזון',manager:'נועה כהן',phase:'אפיון',goLive:'2027-04-15',budget:120,milestones:[ms('התנעה','2026-12-01',true),ms('אישור אפיון','2027-01-20',false),ms('עלייה לאוויר','2027-04-15',false)],tasks:[task(1,'ראיונות עם צוות המחסן','מיה רז','2027-01-05','בתהליך',50,16)],hours:[hrs(1,'מיה רז','2026-12-20',8)]}),
+      blank({id:'p3',code:'CRM-014',name:'גלים אנרגיה',title:'הטמעת CRM',client:'גלים אנרגיה',manager:'דניאל שחר',phase:'הסבת נתונים',goLive:'2027-01-10',budget:60,milestones:[ms('אפיון','2026-10-15',true),ms('הסבת נתונים','2026-12-15',false),ms('עלייה לאוויר','2027-01-10',false)],tasks:[task(1,'הסבת לקוחות','דניאל שחר','2026-12-15','ממתין לגורם חיצוני',60,30,'ספק המערכת הישנה','גבוהה')],hours:[hrs(1,'דניאל שחר','2026-12-10',64)]})]};
+}
+let S=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||seed()}catch{return seed()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+const P=()=>S.projects.find(p=>p.id===S.current);
+
+/* calculations */
+const open=t=>t.status!=='הושלם';
+const late=t=>open(t)&&t.due<TODAY;
+const atRisk=t=>open(t)&&!late(t)&&((days(t.due)<=3&&t.pct<50)||(['חסום','ממתין לגורם חיצוני'].includes(t.status)&&days(t.due)<=7));
+const used=p=>sum(p.hours,h=>h.hours);
+const taskUsed=(p,id)=>sum(p.hours.filter(h=>h.taskId===id),h=>h.hours);
+const progress=p=>p.milestones.length?Math.round(100*p.milestones.filter(m=>m.done).length/p.milestones.length):null;
+const work=p=>{const t=sum(p.tasks,x=>x.planned);return t?Math.round(sum(p.tasks,x=>x.pct*x.planned)/t):null};
+const usage=p=>p.budget?Math.round(100*used(p)/p.budget):null;
+const paceGap=p=>usage(p)!=null&&work(p)!=null&&usage(p)-work(p)>10;
+function status(p){
+  const openRisks=p.risks.filter(r=>r.open);
+  if(p.milestones.length&&p.milestones.every(m=>m.done))return['הושלם','green','כל אבני הדרך הושלמו'];
+  const lm=p.milestones.find(m=>!m.done&&m.date<TODAY);
+  if(lm)return['באיחור','red','אבן דרך באיחור: '+lm.name];
+  if(p.budget&&used(p)>p.budget)return['בסיכון','red','חריגה מתקציב השעות'];
+  if(openRisks.some(r=>r.severity==='קריטית'))return['בסיכון','red','סיכון קריטי פתוח'];
+  const n=p.tasks.filter(late).length;
+  if(n)return['דורש מעקב','amber',n===1?'משימה אחת באיחור':n+' משימות באיחור'];
+  if(p.tasks.some(t=>t.status==='חסום'))return['דורש מעקב','amber','יש משימה חסומה'];
+  if(p.milestones.some(m=>!m.done&&days(m.date)<=14&&p.tasks.some(t=>open(t)&&['חסום','ממתין לגורם חיצוני'].includes(t.status))))return['דורש מעקב','amber','אבן דרך בסיכון'];
+  if(paceGap(p))return['דורש מעקב','amber','השעות מתקדמות מהר מהעבודה'];
+  if(openRisks.some(r=>r.severity==='גבוהה'))return['דורש מעקב','amber','סיכון גבוה פתוח'];
+  if(!p.milestones.some(m=>m.done)&&!p.tasks.some(t=>t.status!=='טרם התחיל')&&!p.hours.length)return['טרם התחיל','grey','אין עדיין פעילות'];
+  return['בתהליך','blue','אין חריגות'];
+}
+function insights(p){
+  const out=[];
+  p.tasks.filter(late).forEach(t=>out.push({level:'דחיפות גבוהה',c:'red',title:t.name+' באיחור',why:'היעד היה '+fmt(t.due)+'.'+(t.blocker?' הגורם המעכב: '+t.blocker+'.':''),action:'לקבוע עם '+t.owner+' מועד מחייב.',task:t.id}));
+  p.tasks.filter(atRisk).forEach(t=>out.push({level:'דחיפות בינונית',c:'amber',title:t.name+' בסיכון לאיחור',why:'היעד '+fmt(t.due)+', ובוצעו '+t.pct+'% מהמשימה.',action:'לסיים, או לאשר יעד חדש.',task:t.id}));
+  if(paceGap(p))out.push({level:'דחיפות בינונית',c:'amber',title:'השעות מתקדמות מהר מהעבודה',why:'נוצלו '+usage(p)+'% מהשעות והושלמו '+work(p)+'% מהעבודה.',action:'לבדוק אילו משימות חרגו מהתכנון.',view:'hours'});
+  p.risks.filter(r=>r.open&&!r.plan).forEach(r=>out.push({level:'דחיפות בינונית',c:'amber',title:'סיכון ללא תוכנית פעולה',why:r.text+'.',action:'להגדיר תוכנית ואחראי.',risk:r.id}));
+  return out;
+}
+
+/* rendering */
+const pill=(text,c)=>`<span class="pill ${c}">${esc(text)}</span>`;
+const taskColor={'הושלם':'green','בתהליך':'blue','חסום':'red','ממתין לגורם חיצוני':'amber','טרם התחיל':'grey'};
+const sevColor={'קריטית':'red','גבוהה':'red','בינונית':'amber','נמוכה':'grey'};
+const btn=(label,act,arg='',cls='')=>`<button type="button" class="${cls}" data-act="${act}" data-arg="${esc(arg)}">${esc(label)}</button>`;
+const head=(title,extra='')=>`<div class="row"><h2 class="grow">${title}</h2>${extra}</div>`;
+const none=text=>`<div class="line muted">${text}</div>`;
+
+function taskList(p,tasks,full){
+  if(!tasks.length)return none('אין משימות להצגה.');
+  return tasks.map(t=>`<div class="line row">
+    <input type="checkbox" data-change="toggle" data-arg="${t.id}" aria-label="השלמת ${esc(t.name)}" ${open(t)?'':'checked'} style="width:20px;height:20px">
+    <div class="grow"><strong>${esc(t.name)}</strong><div class="muted">${esc(t.owner)} · ${fmt(t.due)}${late(t)?' · <b style="color:#a32a20">באיחור</b>':atRisk(t)?' · <b style="color:#714b00">בסיכון לאיחור</b>':''}</div>
+    ${full?`<div class="muted">עדיפות ${esc(t.priority)} · ביצוע ${t.pct}% · שעות ${taskUsed(p,t.id)} מתוך ${t.planned}${t.blocker&&open(t)?' · מעכב: '+esc(t.blocker):''}</div>`:''}</div>
+    ${pill(t.status,taskColor[t.status])}${btn('עריכה','editTask',t.id,'link')}</div>`).join('');
+}
+const viewToggle=()=>btn('מצומצם','detail','0',S.detail?'':'primary')+btn('מפורט','detail','1',S.detail?'primary':'');
+const riskList=risks=>risks.length?risks.map(r=>`<div class="line row"><div class="grow"><strong>${esc(r.text)}</strong><div class="muted">${esc(r.owner)} · ${fmt(r.due)} · ${r.plan?'תוכנית: '+esc(r.plan):'אין תוכנית פעולה'}</div></div>${pill(r.open?r.severity:'סגור',r.open?sevColor[r.severity]:'grey')}${btn('עריכה','editRisk',r.id,'link')}${btn(r.open?'סגירה':'פתיחה מחדש','toggleRisk',r.id,'link')}</div>`).join(''):none('אין סיכונים.');
+const meetingList=list=>list.length?list.map(m=>`<div class="line"><div class="muted">${fmt(m.date)} · ${m.shared?'שותף עם הלקוח':'לא שותף עם הלקוח'}</div><strong>${esc(m.title)}</strong><div>${esc(m.summary)}</div>${btn(m.shared?'ביטול שיתוף':'שתף עם הלקוח','share',m.title+'|'+m.date,'link')}</div>`).join(''):none('אין פגישות.');
+const insightList=list=>list.length?`<div class="grid line">${list.map(i=>`<div>${pill(i.level,i.c)}<h3>${esc(i.title)}</h3><div class="muted">${esc(i.why)}</div><div><strong>מומלץ:</strong> ${esc(i.action)}</div>${i.task?btn('למקור: המשימה','editTask',i.task,'link'):i.risk?btn('למקור: הסיכון','editRisk',i.risk,'link'):btn('למקור: דיווחי השעות','go',i.view,'link')}</div>`).join('')}</div>`:none('אין המלצות כרגע.');
+const timeline=p=>p.milestones.length?`<div class="steps">${p.milestones.map((m,i)=>{const now=!m.done&&p.milestones.findIndex(x=>!x.done)===i,isLate=!m.done&&m.date<TODAY;return`<div class="step ${m.done?'done':isLate?'late':now?'now':''}"><strong>${esc(m.name)}</strong><div class="muted">${fmt(m.date)} · ${m.done?'הושלם':isLate?'באיחור':now?'בתהליך':'ממתין'}</div></div>`}).join('')}</div>`:none('אין אבני דרך. אפשר להוסיף במסך אבני דרך.');
+
+const VIEWS={
+overview(p){
+  const [label,c,why]=status(p),o=p.tasks.filter(open),risks=p.risks.filter(r=>r.open),next=p.milestones.find(m=>!m.done),pending=p.changes.filter(x=>x.state==='pending').length;
+  const kpi=(title,value,sub,view)=>`<div class="card"><div class="muted">${title}</div><div class="big">${value}</div><div class="muted">${sub}</div>${btn('לפירוט','go',view,'link')}</div>`;
+  return`<div class="row"><div class="grow"><h1>${esc(p.title)} · ${esc(p.name)}</h1><div class="muted">${esc(p.code)} · שלב: ${esc(p.phase)} · ניהול: ${esc(p.manager)}</div></div>${btn('+ משימה חדשה','editTask','','primary')}${btn('דיווח שעות','addHours')}${btn('פרטי פרויקט','editProject')}</div>
+  ${pending?`<div class="banner row"><span class="grow"><strong>${pending} הצעות לשינוי מהתמלול ממתינות לאישורך</strong></span>${btn('לבדיקה ואישור','go','changes','link')}</div>`:''}
+  <section class="card">${head('מסלול הפרויקט',pill(label,c)+`<span class="muted">הסיבה: ${esc(why)}</span><span>השלמת אבני דרך <b class="big">${progress(p)==null?'אין נתונים':progress(p)+'%'}</b></span>`)}${timeline(p)}
+  <div class="line row"><span class="grow">${next?`היעד הבא: <strong>${esc(next.name)}</strong> · ${days(next.date)>=0?'בעוד '+days(next.date)+' ימים':'באיחור של '+-days(next.date)+' ימים'}`:'אין יעד פתוח'}${p.gantt?`<div class="muted">לפי גאנט מ-${fmt(p.gantt.date)}. ${esc(p.gantt.note)}</div>`:''}</span>${btn('לגאנט המלא','go','gantt','link')}</div></section>
+  <div class="grid">${kpi('משימות פתוחות',o.length,o.filter(late).length+' באיחור · '+o.filter(t=>t.status==='חסום').length+' חסומות','tasks')}${kpi('ביצוע שעות מול תקציב',used(p)+(p.budget?` <small>מתוך ${p.budget}</small>`:''),p.budget?`<div class="bar"><i style="width:${usage(p)}%"></i></div>נותרו ${p.budget-used(p)}`:'אין נתוני תקציב','hours')}${kpi('סיכונים פתוחים',risks.length,SEV.slice().reverse().map(s=>{const n=risks.filter(r=>r.severity===s).length;return n?n+' '+s:''}).filter(Boolean).join(', ')||'אין','risks')}${kpi('יעד עלייה לאוויר',fmt(p.goLive),p.goLive?'בעוד '+days(p.goLive)+' ימים':'חסר נתון','gantt')}</div>
+  <section class="card">${head('תובנות והמלצות',btn('כל ההמלצות','go','insights','link'))}${insightList(insights(p).slice(0,3))}</section>
+  <div class="two"><div style="display:grid;gap:16px"><section class="card">${head('משימות לטיפול',viewToggle()+btn('כל המשימות','go','tasks','link'))}${taskList(p,o,S.detail)}</section><section class="card">${head('סיכונים למעקב',btn('כל הסיכונים','go','risks','link'))}${riskList(risks)}</section></div>
+  <div style="display:grid;gap:16px"><section class="card">${head('סיכומי פגישות',btn('כל הפגישות','go','meetings','link'))}${meetingList(p.meetings.slice(0,2))}</section><section class="card">${head('חומרי הפרויקט')}${Object.entries(p.materials).map(([k,v])=>`<div class="line row"><span class="grow">${esc(k)} (${v.length})</span>${btn('פתיחה','go','materials','link')}</div>`).join('')||none('אין חומרים.')}<div class="line row"><span class="grow">אנשי קשר (${p.contacts.length})</span>${btn('פתיחה','go','contacts','link')}</div>${btn('הצגת סטטוס לוועדת היגוי','go','report','primary')}</section></div></div>`;
+},
+tasks(p){
+  const f=S.filter||{};
+  const rows=p.tasks.filter(t=>(!f.owner||t.owner===f.owner)&&(!f.status||t.status===f.status)&&(!f.late||late(t)));
+  const opts=(list,sel)=>'<option value="">הכול</option>'+list.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('');
+  return`<section class="card">${head('משימות',viewToggle()+btn('+ משימה חדשה','editTask','','primary'))}<div class="row line"><label>אחראי <select class="in" data-change="fOwner">${opts([...new Set(p.tasks.map(t=>t.owner))],f.owner)}</select></label><label>סטטוס <select class="in" data-change="fStatus">${opts(STATUS,f.status)}</select></label><label><input type="checkbox" data-change="fLate" ${f.late?'checked':''}> באיחור בלבד</label></div>${taskList(p,rows,S.detail)}</section>`;
+},
+gantt(p){
+  const dates=p.milestones.map(m=>m.date).concat(p.tasks.map(t=>t.due),TODAY).sort();
+  const a=Date.parse('2026-11-01'<dates[0]?'2026-11-01':dates[0]),b=Date.parse(dates.at(-1))+7*864e5,x=d=>100*(Date.parse(d)-a)/(b-a);
+  const bar=(from,to,color)=>`<div class="track"><i style="right:${x(from)}%;width:${Math.max(1.5,x(to)-x(from))}%;background:${color}"></i><i style="right:${x(TODAY)}%;width:2px;top:0;height:22px;background:#b3261e"></i></div>`;
+  return`<section class="card">${head('אבני דרך',btn('+ אבן דרך','addMilestone','','primary'))}${p.milestones.map((m,i)=>`<div class="line row"><input type="checkbox" data-change="milestone" data-arg="${i}" ${m.done?'checked':''} aria-label="השלמת ${esc(m.name)}" style="width:20px;height:20px"><span class="grow">${esc(m.name)}</span><span class="muted">${fmt(m.date)}</span>${pill(m.done?'הושלם':m.date<TODAY?'באיחור':'ממתין',m.done?'green':m.date<TODAY?'red':'grey')}</div>`).join('')||none('אין אבני דרך.')}</section>
+  <section class="card">${head('גאנט','<span class="muted">הקו האדום הוא היום</span>')}<div class="scroll"><table>${p.milestones.map(m=>`<tr><td>◆ ${esc(m.name)}</td><td style="width:60%">${bar(m.date,m.date,m.done?'#12805c':'#11273f')}</td></tr>`).join('')}${p.tasks.map(t=>`<tr><td>${esc(t.name)}</td><td>${bar(t.opened,t.due,!open(t)?'#12805c':late(t)?'#b3261e':'#1757b8')}</td></tr>`).join('')}</table></div></section>`;
+},
+meetings:p=>`<section class="card">${head('פגישות וסיכומים',btn('+ פגישה','addMeeting','','primary'))}${meetingList(p.meetings)}</section>`,
+risks(p){
+  const auto=[...p.tasks.filter(late).map(t=>'משימה באיחור: '+t.name),...p.tasks.filter(t=>open(t)&&t.blocker).map(t=>'תלות בגורם מעכב: '+t.blocker),...p.risks.filter(r=>r.open&&!r.plan).map(r=>'סיכון ללא תוכנית טיפול: '+r.text),...(p.budget&&used(p)>p.budget?['חריגה מתקציב השעות']:[])];
+  return`<section class="card">${head('סיכונים וחסמים',btn('+ סיכון','editRisk','','primary'))}${riskList(p.risks)}</section><section class="card">${head('זוהה אוטומטית')}${auto.map(a=>`<div class="line">${esc(a)}</div>`).join('')||none('לא זוהו חריגות.')}</section>`;
+},
+materials:p=>`<section class="card">${head('תיקיות לקוח',btn('+ מסמך','addDoc','','primary'))}${Object.entries(p.materials).map(([k,v])=>`<div class="line"><h3>${esc(k)}</h3>${v.map(d=>btn(d,'doc',d,'link')).join(' · ')}</div>`).join('')||none('אין מסמכים.')}</section>`,
+hours:p=>`<section class="card">${head('דיווח שעות',btn('+ דיווח','addHours','','primary'))}<div class="line row"><span>תקציב: <b>${p.budget||'אין נתונים'}</b></span><span>בפועל: <b>${used(p)}</b></span><span>יתרה: <b>${p.budget?p.budget-used(p):'אין נתונים'}</b></span><span>ניצול: <b>${usage(p)==null?'אין נתונים':usage(p)+'%'}</b></span></div>
+  <div class="scroll"><table><tr><th>משימה</th><th>מתוכנן</th><th>בפועל</th></tr>${p.tasks.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.planned}</td><td>${taskUsed(p,t.id)}<div class="bar"><i style="width:${t.planned?100*taskUsed(p,t.id)/t.planned:0}%"></i></div></td></tr>`).join('')}</table></div></section>
+  <section class="card">${head('דיווחים')}<div class="scroll"><table><tr><th>תאריך</th><th>עובד</th><th>משימה</th><th>שעות</th><th>הערה</th><th></th></tr>${p.hours.map((h,i)=>`<tr><td>${fmt(h.date)}</td><td>${esc(h.person)}</td><td>${esc(p.tasks.find(t=>t.id===h.taskId)?.name)}</td><td>${h.hours}</td><td>${esc(h.note)}</td><td>${btn('מחיקה','delHours',i,'link')}</td></tr>`).join('')}</table></div></section>`,
+report(p){
+  const [label,c,why]=status(p);
+  return`<section class="card report">${head('סטטוס לוועדת היגוי · '+esc(p.name),pill(label,c))}<div class="muted">נתוני הדגמה · ${fmt(TODAY)} · ${esc(why)}</div>${timeline(p)}<div class="line"><h3>סיכונים פתוחים</h3>${p.risks.filter(r=>r.open).map(r=>`<div>${esc(r.text)} (${esc(r.severity)})</div>`).join('')||'אין'}</div><div class="line"><h3>משימות באיחור</h3>${p.tasks.filter(late).map(t=>`<div>${esc(t.name)} · ${esc(t.owner)}</div>`).join('')||'אין'}</div>${S.withHours?`<div class="line"><h3>שעות</h3>${used(p)} מתוך ${p.budget||'אין נתונים'}</div>`:''}<div class="row noprint line">${btn(S.withHours?'הסרת שעות מהדוח':'צירוף שעות לדוח','withHours')}${btn('מסך מלא','full')}${btn('הדפסה','print','','primary')}</div></section>`;
+},
+contacts(p){
+  return`<section class="card">${head('אנשי קשר',btn('+ איש קשר','editContact','','primary'))}<div class="scroll"><table><tr><th>שם</th><th>תפקיד</th><th>טלפון</th><th>מייל</th><th></th></tr>${p.contacts.map((c,i)=>`<tr><td>${esc(c.name)}</td><td>${esc(c.role)}</td><td>${esc(c.phone)}</td><td>${esc(c.email)}</td><td>${btn('עריכה','editContact',i,'link')}</td></tr>`).join('')}</table></div></section>`;
+},
+clients(){
+  return`<section class="card">${head('לקוחות וריטיינר')}${Object.entries(S.plans).map(([name,plan])=>{
+    const ps=S.projects.filter(p=>p.client===name),all=sum(ps,used),month=sum(ps,p=>sum(p.hours.filter(h=>h.date.slice(0,7)===TODAY.slice(0,7)),h=>h.hours));
+    const meter=(title,u,q)=>{const pct=Math.round(100*u/q);return`<div>${title}: ${u} מתוך ${q} (${pct}%), יתרה ${q-u} ${pct>100?pill('חריגה','red'):pct>=80?pill('התראה','amber'):''}<div class="bar"><i style="width:${pct}%"></i></div></div>`};
+    return`<div class="line"><div class="row"><h3 class="grow">${esc(name)}</h3>${btn('הגדרת מכסה','editPlan',name,'link')}</div>${plan.retainer?meter('ריטיינר החודש',month,plan.retainer):''}${plan.budget?meter('תקציב שעות',all,plan.budget):''}${!plan.retainer&&!plan.budget?'<div class="muted">לא הוגדר</div>':''}</div>`}).join('')}</section>`;
+},
+changes(p){
+  const label={pending:['ממתין לאישור','amber'],approved:['אושר','green'],rejected:['נדחה','grey']};
+  return`<section class="card">${head('עדכונים אוטומטיים')}<div class="muted">בהדגמה ההצעות מוכנות מראש. אין כאן קריאת תמלולים אמיתית.</div>${p.changes.map(x=>`<div class="line row"><div class="grow"><strong>${esc(x.text)}</strong><div class="muted">מקור: ${esc(x.source)}</div></div>${pill(...label[x.state])}${x.state==='pending'?btn('אישור','approve',x.id,'primary')+btn('דחייה','reject',x.id):btn('ביטול','undo',x.id,'link')}</div>`).join('')||none('אין עדכונים.')}</section>`;
+},
+insights:p=>`<section class="card">${head('כל ההמלצות')}<div class="muted">ההמלצות מחושבות מכללים קבועים, לפי הנתונים שבמסך.</div>${insightList(insights(p))}</section>`,
+all(){
+  return`<section class="card">${head('כל הפרויקטים',btn('+ פרויקט חדש','newProject','','primary'))}<div class="scroll"><table><tr><th>פרויקט</th><th>מנהל</th><th>סטטוס</th><th>התקדמות</th><th>סיום</th><th>משימות פתוחות</th><th>סיכונים</th><th>שעות</th></tr>${S.projects.slice().sort((a,b)=>String(a.goLive).localeCompare(b.goLive)).map(p=>{const[l,c]=status(p);return`<tr><td>${btn(p.name+' · '+p.code,'open',p.id,'link')}</td><td>${esc(p.manager)}</td><td>${pill(l,c)}</td><td>${progress(p)==null?'אין נתונים':progress(p)+'%'}</td><td>${fmt(p.goLive)}</td><td>${p.tasks.filter(open).length}</td><td>${p.risks.filter(r=>r.open).length}</td><td>${used(p)} / ${p.budget||'אין נתונים'}</td></tr>`}).join('')}</table></div></section>`;
+}};
+const NAV=[['overview','סקירת פרויקט'],['tasks','משימות'],['gantt','אבני דרך וגאנט'],['meetings','פגישות וסיכומים'],['risks','סיכונים וחסמים'],['materials','תיקיות לקוח'],['hours','דיווח שעות'],['report','מצגות / דוחות'],['contacts','אנשי קשר'],['clients','לקוחות וריטיינר'],['changes','עדכונים אוטומטיים']];
+function render(){
+  const p=P(),counts={risks:p.risks.filter(r=>r.open).length,changes:p.changes.filter(x=>x.state==='pending').length};
+  $('#app').innerHTML=`<aside><div><strong style="font-size:20px;color:#fff">Smart PM</strong><div>ניהול פרויקטים חכם</div></div>
+  <label>פרויקט פעיל<select data-change="project">${S.projects.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.name)} · ${esc(x.code)}</option>`).join('')}</select></label>
+  <div class="row">${btn('כל הפרויקטים','go','all')}${btn('+ פרויקט חדש','newProject')}</div>
+  <nav aria-label="תפריט ראשי" style="display:flex;flex-direction:column">${NAV.map(([v,l])=>`<button type="button" data-act="go" data-arg="${v}" class="${S.view===v?'on':''}"><span>${l}</span>${counts[v]?`<span class="count">${counts[v]}</span>`:''}</button>`).join('')}</nav></aside>
+  <div class="col"><header><span class="grow muted">מרחב עבודה</span>${pill('נתוני הדגמה · תאריך ההדגמה '+fmt(TODAY),'amber')}${btn('חיפוש (Ctrl+K)','search')}${btn('איפוס ההדגמה','reset')}</header><main>${VIEWS[S.view](p)}</main></div>`;
+  save();
+}
+
+/* dialogs */
+const dlg=$('#dlg');
+function toast(text){const t=$('#toast');t.textContent=text;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2500)}
+function form(title,fields,onSave){
+  dlg.innerHTML=`<form novalidate><h2 id="dlgTitle">${esc(title)}</h2>${fields.map(([name,label,type,value,opts])=>`<label class="f">${label}${type==='select'?`<select name="${name}">${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}" ${String(v)===String(value)?'selected':''}>${esc(t)}</option>`}).join('')}</select>`:`<input name="${name}" type="${type}" value="${esc(value)}" ${type==='number'?'step="0.25"':''}>`}</label>`).join('')}<div class="err" role="alert"></div><div class="row"><button class="primary">שמירה</button>${btn('ביטול','close')}</div></form>`;
+  dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));for(const k in data)data[k]=data[k].trim();const error=onSave(data);if(error){dlg.querySelector('.err').textContent=error;return}dlg.close();render();toast('נשמר')};
+  dlg.showModal();
+}
+function info(title,html){dlg.innerHTML=`<h2 id="dlgTitle">${esc(title)}</h2>${html}<div class="line">${btn('סגירה','close')}</div>`;dlg.showModal()}
+const nextId=list=>Math.max(0,...list.map(x=>x.id))+1;
+function setTask(t,status){if(status==='הושלם'&&t.status!=='הושלם'){t.prev={status:t.status,pct:t.pct};t.pct=100}t.status=status}
+
+const ACT={
+  go(v){S.view=v},
+  open(id){S.current=id;S.view='overview'},
+  detail(v){S.detail=v==='1'},
+  close(){dlg.close()},
+  withHours(){S.withHours=!S.withHours},
+  print(){window.print()},
+  full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>toast('הדפדפן לא מאפשר מסך מלא כאן'))},
+  reset(){S=seed();toast('ההדגמה אופסה')},
+  editTask(id){
+    const p=P(),t=p.tasks.find(x=>x.id===+id);
+    form(t?'עריכת משימה':'משימה חדשה',[['name','שם','text',t?.name],['owner','אחראי','text',t?.owner],['due','תאריך יעד','date',t?.due],['status','סטטוס','select',t?.status||STATUS[0],STATUS],['priority','עדיפות','select',t?.priority||'בינונית',SEV.slice(0,3)],['pct','אחוז ביצוע','number',t?.pct??0],['planned','שעות מתוכננות','number',t?.planned??0],['blocker','מי או מה מעכב','text',t?.blocker]],d=>{
+      if(!d.name||!d.owner||!d.due)return'יש למלא שם, אחראי ותאריך יעד';
+      if(d.due<(t?.opened||TODAY))return'תאריך היעד לא יכול להיות לפני תאריך הפתיחה';
+      if(['חסום','ממתין לגורם חיצוני'].includes(d.status)&&!d.blocker)return'יש לציין מי או מה מעכב';
+      if(+d.pct<0||+d.pct>100||+d.planned<0)return'אחוז בין 0 ל-100, ושעות לא שליליות';
+      const target=t||p.tasks[p.tasks.push({id:nextId(p.tasks),opened:TODAY,status:STATUS[0],pct:0})-1];
+      Object.assign(target,{name:d.name,owner:d.owner,due:d.due,priority:d.priority,planned:+d.planned,blocker:d.blocker,pct:+d.pct});
+      setTask(target,d.status);
+    });
+  },
+  editRisk(id){
+    const p=P(),r=p.risks.find(x=>x.id===+id);
+    form(r?'עריכת סיכון':'סיכון חדש',[['text','תיאור','text',r?.text],['owner','אחראי','text',r?.owner],['severity','חומרה','select',r?.severity||'בינונית',SEV],['due','תאריך יעד','date',r?.due],['plan','תוכנית פעולה','text',r?.plan]],d=>{
+      if(!d.text||!d.owner)return'יש למלא תיאור ואחראי';
+      r?Object.assign(r,d):p.risks.push({id:nextId(p.risks),open:true,...d});
+    });
+  },
+  toggleRisk(id){const r=P().risks.find(x=>x.id===+id);r.open=!r.open},
+  addHours(){
+    const p=P();
+    if(!p.tasks.length)return info('דיווח שעות','<p>צריך קודם ליצור משימה בפרויקט.</p>');
+    form('דיווח שעות',[['person','עובד','text',p.manager],['date','תאריך','date',TODAY],['taskId','משימה','select',p.tasks[0].id,p.tasks.map(t=>[t.id,t.name])],['hours','שעות','number',1],['note','הערה','text','']],d=>{
+      const h=+d.hours,day=sum(S.projects.flatMap(x=>x.hours).filter(x=>x.person===d.person&&x.date===d.date),x=>x.hours);
+      if(!d.person||!d.date)return'יש למלא עובד ותאריך';
+      if(d.date>TODAY)return'אי אפשר לדווח על תאריך עתידי';
+      if(!(h>=0.25)||h%0.25!==0)return'שעות בקפיצות של 0.25';
+      if(day+h>24)return'עד 24 שעות לעובד ביום';
+      p.hours.push({taskId:+d.taskId,person:d.person,date:d.date,hours:h,note:d.note});
+    });
+  },
+  delHours(i){P().hours.splice(+i,1);toast('הדיווח נמחק')},
+  editProject(){
+    const p=P();
+    form('פרטי פרויקט',[['title','סוג הפרויקט','text',p.title],['phase','שלב נוכחי','text',p.phase],['manager','מנהל','text',p.manager],['goLive','יעד עלייה לאוויר','date',p.goLive],['budget','תקציב שעות','number',p.budget??'']],d=>{
+      if(!d.title||!d.manager)return'יש למלא סוג ומנהל';
+      Object.assign(p,d,{budget:+d.budget>0?+d.budget:null});
+    });
+  },
+  newProject(){
+    form('פרויקט חדש',[['name','שם הלקוח','text',''],['code','מספר פרויקט','text',''],['title','סוג הפרויקט','text',''],['manager','מנהל','text',''],['goLive','יעד עלייה לאוויר','date',''],['budget','תקציב שעות','number','']],d=>{
+      if(!d.name||!d.code||!d.title||!d.manager)return'יש למלא שם, מספר, סוג ומנהל';
+      if(S.projects.some(x=>x.code===d.code))return'מספר הפרויקט כבר קיים';
+      const id='p'+Date.now();
+      S.projects.push({...d,id,client:d.name,budget:+d.budget>0?+d.budget:null,phase:'התנעה',gantt:null,milestones:[],tasks:[],risks:[],meetings:[],hours:[],materials:{},contacts:[],changes:[]});
+      S.plans[d.name]??={retainer:null,budget:null};S.current=id;S.view='overview';
+    });
+  },
+  addMilestone(){
+    const p=P();
+    form('אבן דרך חדשה',[['name','שם','text',''],['date','תאריך מתוכנן','date','']],d=>{
+      if(!d.name||!d.date)return'יש למלא שם ותאריך';
+      p.milestones.push({...d,done:false});p.milestones.sort((a,b)=>a.date.localeCompare(b.date));
+    });
+  },
+  addMeeting(){
+    const p=P();
+    form('פגישה חדשה',[['title','שם','text',''],['date','תאריך','date',TODAY],['summary','סיכום','text','']],d=>{
+      if(!d.title||!d.date||!d.summary)return'יש למלא את כל השדות';
+      p.meetings.push({...d,shared:false});p.meetings.sort((a,b)=>b.date.localeCompare(a.date));
+    });
+  },
+  share(key){const m=P().meetings.find(x=>x.title+'|'+x.date===key);m.shared=!m.shared},
+  addDoc(){
+    const p=P();
+    form('מסמך חדש',[['name','שם המסמך','text',''],['cat','קטגוריה','select','אפיון',['תיקיות לקוח','אפיון','תוכניות עבודה','בדיקות','הדרכה','סיכומי פגישות','ספקים','מצגות']]],d=>{
+      if(!d.name)return'יש למלא שם';
+      (p.materials[d.cat]??=[]).push(d.name);
+    });
+  },
+  doc(name){info(name,'<p>'+pill('מסמך לדוגמה','grey')+'</p><p>בהדגמה אין קובץ מקושר. במערכת המלאה ייפתח כאן הקובץ המקורי.</p>')},
+  editContact(i){
+    const p=P(),c=i===''?null:p.contacts[+i];
+    form(c?'עריכת איש קשר':'איש קשר חדש',[['name','שם','text',c?.name],['role','תפקיד','text',c?.role],['phone','טלפון','tel',c?.phone],['email','מייל','email',c?.email]],d=>{
+      if(!d.name)return'יש למלא שם';
+      c?Object.assign(c,d):p.contacts.push(d);
+    });
+  },
+  editPlan(name){
+    const plan=S.plans[name];
+    form('מכסת שעות · '+name,[['retainer','ריטיינר חודשי (ריק = אין)','number',plan.retainer??''],['budget','תקציב שעות (ריק = אין)','number',plan.budget??'']],d=>{
+      if([d.retainer,d.budget].some(v=>v!==''&&!(+v>=0.25&&+v<=1000)))return'ערך בין 0.25 ל-1000';
+      plan.retainer=+d.retainer||null;plan.budget=+d.budget||null;
+    });
+  },
+  approve(id){
+    const p=P(),x=p.changes.find(c=>c.id===+id);
+    if(x.kind==='milestone'){x.old=p.milestones[x.index].date;p.milestones[x.index].date=x.value}
+    else{const t=p.tasks.find(t=>t.id===x.index);x.old={status:t.status,pct:t.pct};setTask(t,x.value)}
+    x.state='approved';
+  },
+  reject(id){P().changes.find(c=>c.id===+id).state='rejected'},
+  undo(id){
+    const p=P(),x=p.changes.find(c=>c.id===+id);
+    if(x.state==='approved'){if(x.kind==='milestone')p.milestones[x.index].date=x.old;else Object.assign(p.tasks.find(t=>t.id===x.index),x.old)}
+    x.state='pending';
+  },
+  search(){
+    info('חיפוש בכל הפרויקטים','<input class="in" type="search" data-input="search" aria-label="טקסט לחיפוש" style="width:100%" placeholder="פרויקט, משימה, סיכון או פגישה"><div id="results"></div>');
+    dlg.querySelector('input').focus();
+  },
+  result(key){const[id,view]=key.split('|');S.current=id;S.view=view;S.filter=null;dlg.close()}
+};
+function search(q){
+  const hits=[];
+  if(q)S.projects.forEach(p=>[[p.name+' '+p.code,'overview'],...p.tasks.map(t=>[t.name,'tasks']),...p.risks.map(r=>[r.text,'risks']),...p.meetings.map(m=>[m.title,'meetings'])].forEach(([text,view])=>{if(text.toLowerCase().includes(q.toLowerCase()))hits.push(`<div class="line">${btn(text+' – '+p.name,'result',p.id+'|'+view,'link')}</div>`)}));
+  $('#results').innerHTML=hits.join('')||(q?none('לא נמצאו תוצאות.'):'');
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(!b)return;
+  ACT[b.dataset.act](b.dataset.arg);
+  if(!['editTask','editRisk','addHours','editProject','newProject','addMilestone','addMeeting','addDoc','doc','editContact','editPlan','search','close','print','full'].includes(b.dataset.act))render();
+});
+document.addEventListener('input',e=>{if(e.target.dataset.input==='search')search(e.target.value.trim())});
+document.addEventListener('change',e=>{
+  const {change,arg}=e.target.dataset;
+  if(!change)return;
+  const p=P(),v=e.target.value,on=e.target.checked;
+  if(change==='project'){S.current=v;S.filter=null;if(S.view==='all')S.view='overview'}
+  if(change==='toggle'){const t=p.tasks.find(t=>t.id===+arg);if(on)setTask(t,'הושלם');else Object.assign(t,t.prev||{status:'בתהליך',pct:50})}
+  if(change==='milestone')p.milestones[+arg].done=on;
+  if(change.startsWith('f'))S.filter={...S.filter,[{fOwner:'owner',fStatus:'status',fLate:'late'}[change]]:change==='fLate'?on:v};
+  render();
+});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'){e.preventDefault();if(!dlg.open)ACT.search()}});
+render();
+</script>
+</body>
+</html>
