@@ -266,7 +266,7 @@ flowchart LR
 
 ## 6. Hosting – תכנון ל-Railway
 
-**תכנון בלבד. לא נוצרת סביבה ולא מתבצע Deployment.**
+**תכנון בלבד. לא נוצרת סביבה ולא מתבצע Deployment.** החריג היחיד: `demo/index.html`, הדגמה סטטית שמתפרסמת ב-GitHub Pages מ-Branch בשם `gh-pages`.
 
 | רכיב | מקומית (v1) | Railway (עתידי) |
 |---|---|---|
