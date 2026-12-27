@@ -1,0 +1,17 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Real project data, local only
+private/
+*.db
+*.sqlite3
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Working prompt, not part of the project
+PROMPT.md
