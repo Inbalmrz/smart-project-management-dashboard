@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests
+        run: node --test
+      - name: Evals gate
+        run: node evals/grader.js --check
+      - name: No private files in history
+        run: |
+          if git log --all --name-only --pretty=format: | grep -E '^(private/|\.env$)'; then
+            echo "A private file was committed"; exit 1
+          fi
+      - name: Secret scan of history
+        run: |
+          if git log --all -p --pretty=format: | grep -E 'sk-ant-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{36}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
+            echo "A secret was found"; exit 1
+          fi
