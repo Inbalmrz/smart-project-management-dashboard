@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>סקירת פרויקט</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap">
+<style>
+body{margin:0;background:#f2f6fb}
+a{color:#1757b8;text-decoration:none}a:hover{color:#0f3f88;text-decoration:underline}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div dir="rtl" style="display: flex; flex-wrap: wrap; background: #f2f6fb; color: #14293f; font-family: Assistant, Arial, sans-serif; font-size: 15px; line-height: 1.45">
+
+<aside style="flex: 1 0 236px; box-sizing: border-box; background: #11273f; color: #dbe6f2; padding: 24px 14px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 0 6px">
+<div style="width: 38px; height: 38px; border-radius: 10px; background: #a5e3fb; color: #11273f; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></div>
+<div><div style="font-size: 20px; font-weight: 800; color: #ffffff; line-height: 1.1">Smart PM</div><div style="font-size: 13px; color: #b3c6da">ניהול פרויקטים חכם</div></div>
+</div>
+<div style="border: 1px solid #35506d; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 13px; color: #b3c6da">פרויקט פעיל</div>
+<button style="min-height: 44px; border: 0; background: transparent; color: #ffffff; font-size: 15px; font-weight: 700; padding: 0; display: flex; justify-content: space-between; align-items: center; text-align: right"><span>אוריון לוגיסטיקה · IMP-026</span><span aria-hidden="true">⌄</span></button>
+<div style="display: flex; gap: 14px; font-size: 13px"><a href="#all" style="color: #cfe3f7">כל הפרויקטים</a><a href="#new" style="color: #cfe3f7">+ פרויקט חדש</a></div>
+</div>
+<nav aria-label="תפריט ראשי" style="display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="11">
+<a href="#nav" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 9px; font-weight: 600; color: #f1f6fb; background: {{n.bg}}">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.d}}"/></svg>
+<span style="flex: 1">{{n.label}}</span>
+<sc-if value="{{n.count}}" hint-placeholder-val="{{false}}"><span style="background: #35506d; border-radius: 10px; padding: 1px 8px; font-size: 13px">{{n.count}}</span></sc-if>
+</a>
+</sc-for>
+</nav>
+</aside>
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="background: #ffffff; border-bottom: 1px solid #dce5ef; padding: 10px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<div style="flex: 1 1 200px; font-size: 14px; color: #52667b">מרחב עבודה / <strong style="color: #14293f">סקירת פרויקט</strong></div>
+<span style="background: #fdf1cf; color: #714b00; border-radius: 20px; padding: 5px 14px; font-size: 13px; font-weight: 700">נתוני הדגמה</span>
+<label style="display: flex; align-items: center; gap: 10px; border: 1px solid #cdd9e6; border-radius: 9px; padding: 0 12px; background: #f8fafd"><span style="font-size: 13px; color: #52667b">Ctrl K</span><input type="search" aria-label="חיפוש בכל הפרויקטים" placeholder="חיפוש בכל הפרויקטים" style="border: 0; background: transparent; min-height: 42px; width: 170px; font-size: 14px; color: #14293f"></label>
+<span style="font-size: 14px"><strong>נועה כהן</strong> · מנהלת פרויקט</span>
+</header>
+
+<main style="padding: 24px 32px 32px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px">
+<div style="flex: 1 1 380px">
+<div style="font-size: 14px; font-weight: 700; color: #1757b8">אוריון לוגיסטיקה / IMP-026</div>
+<h1 style="margin: 2px 0; font-size: 34px; font-weight: 800; line-height: 1.2">הטמעת ERP · אוריון לוגיסטיקה</h1>
+<div style="color: #52667b">שלב: בדיקות קבלה · ניהול: נועה כהן</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button style="min-height: 44px; padding: 0 18px; border-radius: 9px; border: 1px solid #1757b8; background: #1757b8; color: #ffffff; font-size: 15px; font-weight: 700">+ משימה חדשה</button>
+<button style="min-height: 44px; padding: 0 18px; border-radius: 9px; border: 1px solid #cdd9e6; background: #ffffff; color: #14293f; font-size: 15px; font-weight: 700">דיווח שעות</button>
+<button style="min-height: 44px; padding: 0 18px; border-radius: 9px; border: 1px solid #cdd9e6; background: #ffffff; color: #14293f; font-size: 15px; font-weight: 700">פרטי פרויקט</button>
+</div>
+</div>
+
+<div style="background: #e6f0fc; border-radius: 12px; padding: 10px 18px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center">
+<span style="flex: 1 1 420px"><strong>עודכן אוטומטית מתמלול הפגישה</strong> "ישיבת סטטוס שבועית", 24.12.2026. שתי הצעות לשינוי ממתינות לאישורך.</span>
+<a href="#changes" style="font-weight: 700">לבדיקה ואישור</a>
+</div>
+
+<section aria-label="מסלול הפרויקט" style="background: #ffffff; border: 1px solid #dce5ef; border-radius: 14px; padding: 20px 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<h2 style="margin: 0; font-size: 20px">מסלול הפרויקט</h2>
+<span style="background: #fdf1cf; color: #714b00; border-radius: 20px; padding: 3px 12px; font-size: 13px; font-weight: 700">דורש מעקב</span>
+<span style="flex: 1 1 200px; font-size: 14px; color: #52667b">הסיבה: משימה אחת באיחור</span>
+<span style="color: #52667b">השלמת אבני דרך <strong style="font-size: 24px; color: #1757b8">60%</strong></span>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 640px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 20px 0 16px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+<div style="text-align: center">
+<div style="display: flex; align-items: center">
+<div style="flex: 1; height: 3px; background: {{s.before}}"></div>
+<div style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; background: {{s.bg}}; color: {{s.fg}}">{{s.mark}}</div>
+<div style="flex: 1; height: 3px; background: {{s.after}}"></div>
+</div>
+<div style="margin-top: 8px; font-weight: 700; padding: 0 6px">{{s.name}}</div>
+<div style="font-size: 14px; color: #52667b">{{s.date}} · {{s.state}}</div>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="border-top: 1px solid #e3eaf2; padding-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 14px">
+<span>היעד הבא: <strong>חתימה על בדיקות קבלה</strong> · בעוד 15 ימים</span>
+<span style="flex: 1 1 300px; color: #52667b">לפי גאנט מ-24.12.2026. היעד הבא זז ב-4 ימים מהגרסה הקודמת</span>
+<a href="#gantt" style="font-weight: 700">לגאנט המלא</a>
+</div>
+</section>
+
+<section aria-label="מדדים מרכזיים" style="background: #dce5ef; border: 1px solid #dce5ef; border-radius: 14px; overflow: hidden; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1px">
+<div style="background: #ffffff; padding: 16px 20px"><div style="color: #52667b">משימות פתוחות</div><div style="font-size: 30px; font-weight: 800; line-height: 1.25">4</div><div style="font-size: 14px; font-weight: 700; color: #a32a20">1 באיחור, והיא גם חסומה</div></div>
+<div style="background: #ffffff; padding: 16px 20px"><div style="color: #52667b">ביצוע שעות מול תקציב</div><div style="font-size: 30px; font-weight: 800; line-height: 1.25">48.5 <span style="font-size: 16px; color: #52667b">מתוך 80</span></div><div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: #52667b"><div style="flex: 1; height: 7px; border-radius: 4px; background: #dfe8f2"><div style="width: 61%; height: 7px; border-radius: 4px; background: #1757b8"></div></div>נותרו 31.5</div></div>
+<div style="background: #ffffff; padding: 16px 20px"><div style="color: #52667b">סיכונים פתוחים</div><div style="font-size: 30px; font-weight: 800; line-height: 1.25">2</div><div style="font-size: 14px; color: #52667b">1 בחומרה גבוהה, 1 בינונית</div></div>
+<div style="background: #ffffff; padding: 16px 20px"><div style="color: #52667b">יעד עלייה לאוויר</div><div style="font-size: 30px; font-weight: 800; line-height: 1.25">01.02.2027</div><div style="font-size: 14px; color: #52667b">בעוד 36 ימים</div></div>
+</section>
+
+<section aria-label="תובנות והמלצות AI" style="background: #ffffff; border: 1px solid #dce5ef; border-radius: 14px; padding: 18px 24px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px"><h2 style="margin: 0; font-size: 20px">תובנות והמלצות AI</h2><a href="#insights" style="font-weight: 700">כל ההמלצות</a></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px">
+<sc-for list="{{insights}}" as="i" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<span style="background: {{i.bg}}; color: {{i.fg}}; border-radius: 20px; padding: 2px 12px; font-size: 13px; font-weight: 700">{{i.level}}</span>
+<h3 style="margin: 0; font-size: 16px">{{i.title}}</h3>
+<div style="font-size: 14px; color: #465a6f">{{i.why}}</div>
+<div style="font-size: 14px"><strong>מומלץ:</strong> {{i.action}}</div>
+<a href="#source" style="font-size: 14px; font-weight: 600">{{i.source}}</a>
+</div>
+</sc-for>
+</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<div style="flex: 3 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section aria-label="משימות לטיפול" style="background: #ffffff; border: 1px solid #dce5ef; border-radius: 14px; padding: 18px 24px 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-bottom: 10px"><h2 style="margin: 0; font-size: 20px; flex: 1">משימות לטיפול</h2>
+<div style="display: flex; border: 1px solid #cdd9e6; border-radius: 9px; overflow: hidden"><button aria-pressed="true" style="min-height: 44px; border: 0; padding: 0 14px; background: #e6f0fc; color: #0f3f88; font-size: 14px; font-weight: 700">מצומצם</button><button aria-pressed="false" style="min-height: 44px; border: 0; padding: 0 14px; background: #ffffff; color: #465a6f; font-size: 14px; font-weight: 600">מפורט</button></div>
+<a href="#tasks" style="font-weight: 700">כל המשימות</a></div>
+<sc-for list="{{tasks}}" as="t" hint-placeholder-count="4">
+<label style="display: flex; align-items: center; gap: 14px; min-height: 60px; border-top: 1px solid #e3eaf2">
+<input type="checkbox" style="width: 22px; height: 22px; margin: 0; accent-color: #1757b8">
+<span style="flex: 1; min-width: 0"><strong style="display: block">{{t.name}}</strong><span style="font-size: 14px; color: {{t.dateColor}}">{{t.meta}}</span></span>
+<span style="background: {{t.bg}}; color: {{t.fg}}; border-radius: 20px; padding: 3px 12px; font-size: 13px; font-weight: 700; white-space: nowrap">{{t.state}}</span>
+</label>
+</sc-for>
+</section>
+<section aria-label="סיכונים למעקב" style="background: #ffffff; border: 1px solid #dce5ef; border-radius: 14px; padding: 18px 24px 8px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px"><h2 style="margin: 0; font-size: 20px">סיכונים למעקב</h2><a href="#risks" style="font-weight: 700">כל הסיכונים</a></div>
+<sc-for list="{{risks}}" as="r" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 14px; min-height: 60px; border-top: 1px solid #e3eaf2"><span style="flex: 1"><strong style="display: block">{{r.name}}</strong><span style="font-size: 14px; color: #52667b">{{r.meta}}</span></span><span style="background: {{r.bg}}; color: {{r.fg}}; border-radius: 20px; padding: 3px 12px; font-size: 13px; font-weight: 700">{{r.level}}</span></div>
+</sc-for>
+</section>
+</div>
+
+<div style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section aria-label="סיכומי פגישות" style="background: #ffffff; border: 1px solid #dce5ef; border-radius: 14px; padding: 18px 24px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px"><h2 style="margin: 0; font-size: 20px">סיכומי פגישות</h2><a href="#meetings" style="font-weight: 700">כל הפגישות</a></div>
+<div style="border-top: 1px solid #e3eaf2; padding: 12px 0"><div style="font-size: 14px; color: #52667b">24.12.2026 · לא שותף עם הלקוח</div><strong>ישיבת סטטוס שבועית</strong><div style="color: #465a6f">הוסכם להתחיל בדיקות במחסן הראשי. מסירת נתוני הספקים עדיין חוסמת את ההסבה המלאה.</div></div>
+<div style="border-top: 1px solid #e3eaf2; padding: 12px 0 0"><div style="font-size: 14px; color: #52667b">21.12.2026 · שותף עם הלקוח</div><strong>סדנת תרחישי מלאי</strong><div style="color: #465a6f">הוצגו תרחישי קליטה, ניפוק והתאמת ספירות. הוחלט לכלול חריגות אצווה בבדיקות.</div></div>
+</section>
+<section aria-label="חומרי הפרויקט" style="background: #ffffff; border: 1px solid #dce5ef; border-radius: 14px; padding: 18px 24px">
+<h2 style="margin: 0 0 8px; font-size: 20px">חומרי הפרויקט</h2>
+<sc-for list="{{materials}}" as="m" hint-placeholder-count="3">
+<a href="#materials" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; border-top: 1px solid #e3eaf2; color: #14293f"><span>{{m.name}}</span><strong>{{m.count}}</strong></a>
+</sc-for>
+<button style="width: 100%; min-height: 46px; margin-top: 10px; border: 1px solid #c4daf3; border-radius: 9px; background: #e6f0fc; color: #0f3f88; font-size: 15px; font-weight: 700">הצגת סטטוס לוועדת היגוי</button>
+</section>
+</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1580}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const red = { bg: '#fbe4e1', fg: '#8f2219' };
+    const amber = { bg: '#fdf1cf', fg: '#714b00' };
+    const blue = { bg: '#e0edfc', fg: '#0f4a9c' };
+    const grey = { bg: '#e9edf1', fg: '#465a6f' };
+    const done = { bg: '#12805c', fg: '#ffffff', mark: '✓', state: 'הושלם' };
+    const g = '#12805c', l = '#dce5ef', none = 'transparent';
+    const nav = [
+      ['סקירת פרויקט', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
+      ['משימות', 'M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2'],
+      ['אבני דרך וגאנט', 'M5 21V4h12l-2 4 2 4H5'],
+      ['פגישות וסיכומים', 'M4 4h16v12H9l-5 4zM8 8h8M8 12h5'],
+      ['סיכונים וחסמים', 'M12 4 2.5 20h19zM12 10v4M12 17v.01', '2'],
+      ['תיקיות לקוח', 'M3 6h6l2 2h10v11H3z'],
+      ['דיווח שעות', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'],
+      ['מצגות / דוחות', 'M3 4h18M5 4v11h14V4M12 15v5M8 20h8'],
+      ['אנשי קשר', 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6M18 14.5a6 6 0 0 1 3.5 5.5'],
+      ['לקוחות וריטיינר', 'M4 7h16v12H4zM9 7V4h6v3M4 12h16'],
+      ['עדכונים אוטומטיים', 'M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5', '2']
+    ].map((n, i) => ({ label: n[0], d: n[1], count: n[2], bg: i === 0 ? '#1f5590' : none }));
+    return {
+      nav,
+      steps: [
+        { ...done, name: 'התנעת הפרויקט', date: '02.11.2026', before: none, after: g },
+        { ...done, name: 'אישור אפיון ותהליכים', date: '18.11.2026', before: g, after: g },
+        { ...done, name: 'השלמת הקמה והסבה ראשונית', date: '21.12.2026', before: g, after: g },
+        { bg: '#1757b8', fg: '#ffffff', mark: '4', state: 'בתהליך', name: 'חתימה על בדיקות קבלה', date: '11.01.2027', before: g, after: l },
+        { bg: '#dfe6ee', fg: '#33475c', mark: '5', state: 'ממתין', name: 'עלייה לאוויר', date: '01.02.2027', before: l, after: none }
+      ],
+      insights: [
+        { ...red, level: 'דחיפות גבוהה', title: 'טיוב נתוני ספקים באיחור וחסום', why: 'היעד היה 25.12.2026, לפני יומיים. הגורם המעכב: מסירת נתוני הספקים.', action: 'לקבוע עם עידו לוי מועד מסירה מחייב.', source: 'מקור: משימה, פגישה מ-24.12' },
+        { ...amber, level: 'דחיפות בינונית', title: 'אישור תרחישי הבדיקות בסיכון לאיחור', why: 'היעד היום, ובוצעו 40% מהמשימה.', action: 'לסיים היום, או לאשר יעד חדש לפני תחילת הבדיקות.', source: 'מקור: משימה' },
+        { ...amber, level: 'דחיפות בינונית', title: 'השעות מתקדמות מהר מהעבודה', why: 'נוצלו 61% מהשעות והושלמו 48% מהעבודה. פער של 13 נקודות.', action: 'לבדוק אילו משימות חרגו מהתכנון.', source: 'מקור: דיווחי שעות, משימות' }
+      ],
+      tasks: [
+        { ...red, state: 'חסום', name: 'טיוב נתוני ספקים', meta: 'עידו לוי · 25.12.2026 · באיחור', dateColor: '#a32a20' },
+        { ...blue, state: 'בתהליך', name: 'אישור תרחישי בדיקות קבלה', meta: 'נועה כהן · היום', dateColor: '#52667b' },
+        { ...grey, state: 'טרם התחיל', name: 'הכנת סביבת הדרכה', meta: 'מיה רז · 30.12.2026', dateColor: '#52667b' },
+        { ...grey, state: 'טרם התחיל', name: 'בדיקת התאמות מלאי', meta: 'דניאל שחר · 02.01.2027', dateColor: '#52667b' }
+      ],
+      risks: [
+        { ...red, level: 'גבוהה', name: 'עיכוב במסירת נתוני ספקים', meta: 'עידו לוי · 31.12.2026' },
+        { ...amber, level: 'בינונית', name: 'זמינות משתמשי מפתח לבדיקות', meta: 'נועה כהן · 29.12.2026' }
+      ],
+      materials: [{ name: 'תיקיות לקוח', count: '4' }, { name: 'מצגות', count: '2' }, { name: 'אנשי קשר', count: '5' }]
+    };
+  }
+}
+</script>
+</body>
+</html>
