@@ -1,6 +1,6 @@
 # architecture.md – Smart Project Management Dashboard
 
-**סטטוס:** מאושר · **גרסה:** 0.5 · **תאריך:** 27.12.2026
+**סטטוס:** מאושר · **גרסה:** 0.6 · **תאריך:** 28.12.2026
 
 המסמך מתאר איך בונים את מה שהוגדר ב-[spec.md](spec.md). כשהמערכת משתנה, המסמך משתנה באותו PR.
 
@@ -11,7 +11,7 @@
 ```mermaid
 flowchart LR
   UI["1 · Frontend<br/>HTML, CSS, JS<br/>עברית, RTL"]
-  API["2 · Backend<br/>FastAPI<br/>הרשאות, ולידציה, API"]
+  API["2 · Backend<br/>Node.js<br/>הרשאות, ולידציה, API"]
   DOM["כללים עסקיים<br/>התקדמות, איחורים,<br/>שעות, סיכונים"]
   INS["4 · רכיב AI<br/>InsightProvider"]
   DB[("3 · Database<br/>SQLite מקומי<br/>Postgres בעתיד")]
@@ -21,7 +21,7 @@ flowchart LR
   API --> DOM
   API --> INS
   INS --> DOM
-  API -- "SQLAlchemy" --> DB
+  API -- "node:sqlite" --> DB
   INS -. "עתידי" .-> CL
   TM["Microsoft Teams<br/>תמלולים, בכפוף ל-IT"] -. "קריאה בלבד" .-> IMP
   GD["Google Drive<br/>תמלולים, גאנט, מסמכים"] -- "קריאה בלבד" --> IMP["5 · סנכרון<br/>עבודת רקע"]
@@ -47,18 +47,19 @@ flowchart LR
 ├── .env.example            שמות משתנים בלבד, ללא ערכים
 ├── src/
 │   ├── app/
-│   │   ├── main.py         הקמת השרת והגשת הממשק
-│   │   ├── config.py       קריאת משתני סביבה
-│   │   ├── db.py  models.py  schemas.py
-│   │   ├── permissions.py  מי רשאי לעשות מה
+│   │   ├── main.js         הפעלת השרת
+│   │   ├── server.js       הגשת הממשק ונתיבי ה-API
+│   │   ├── config.js       קריאת משתני סביבה
+│   │   ├── db.js  schemas.js
+│   │   ├── permissions.js  מי רשאי לעשות מה
 │   │   ├── domain/         gantt · progress · tasks · hours · retainer · risks · status
 │   │   ├── sync/           teams · drive · extract · apply
 │   │   ├── insights/       base · rules · claude (עתידי)
 │   │   └── routers/        נתיב לכל ישות
-│   ├── migrations/         Alembic
+│   ├── migrations/         קובצי SQL ממוספרים
 │   └── web/                index.html · styles · רכיבים ומסכים
 ├── tests/                  unit · integration · e2e
-├── evals/                  cases.yaml · grader.py · history.csv
+├── evals/                  cases.yaml · grader.js · history.csv
 ├── data/                   נתונים סינתטיים וטעינה
 ├── private/                נתונים אמיתיים, מקומי בלבד, ב-.gitignore
 └── .github/workflows/      ci.yml – בדיקות על כל PR, ללא Deployment
@@ -131,7 +132,7 @@ flowchart LR
 
 שגיאות: 422 לקלט לא תקין, 403 ללא הרשאה, 404 לרשומה שאינה קיימת. ההודעה למשתמש בעברית.
 
-**הסתרת שעות ועלויות:** נתיבי שעות, לקוחות, עלויות וסנכרון פתוחים למנהל הפרויקט ולהנהלה. חבר צוות יכול רק לשלוח דיווח שעות. לקוח מקבל נתיב ייעודי, `GET /api/client-view/{id}`, שמחזיר רק את ארבעת הפריטים המותרים. בשאר הנתיבים השדות הרגישים אינם נשלחים כלל. ההסרה מתבצעת במקום אחד, `permissions.py`, ובדיקה אוטומטית עוברת על כל הנתיבים בכל תפקיד.
+**הסתרת שעות ועלויות:** נתיבי שעות, לקוחות, עלויות וסנכרון פתוחים למנהל הפרויקט ולהנהלה. חבר צוות יכול רק לשלוח דיווח שעות. לקוח מקבל נתיב ייעודי, `GET /api/client-view/{id}`, שמחזיר רק את ארבעת הפריטים המותרים. בשאר הנתיבים השדות הרגישים אינם נשלחים כלל. ההסרה מתבצעת במקום אחד, `permissions.js`, ובדיקה אוטומטית עוברת על כל הנתיבים בכל תפקיד.
 
 ## 3. Storage – בסיס הנתונים
 
@@ -271,7 +272,7 @@ flowchart LR
 | רכיב | מקומית (v1) | Railway (עתידי) |
 |---|---|---|
 | Frontend | מוגש מה-Backend | אותו שירות |
-| Backend | `uvicorn` על 127.0.0.1 | שירות אחד, 0.5 vCPU ו-512MB |
+| Backend | תהליך Node.js על 127.0.0.1 | שירות אחד, 0.5 vCPU ו-512MB |
 | Database | קובץ SQLite | Postgres, 1GB |
 | AI | כללים בתוך ה-Backend | Claude API, מחוץ ל-Railway |
 | Secrets | `.env` | Railway Variables |
@@ -284,6 +285,7 @@ flowchart LR
 
 | משתנה | סוד? | נדרש ב-v1 | תפקיד |
 |---|---|---|---|
+| `PORT` | לא | לא, ברירת מחדל 8000 | הפורט המקומי |
 | `DATABASE_URL` | כן | לא, ברירת מחדל SQLite | חיבור ל-DB |
 | `SESSION_SECRET` | כן | כן | חתימת עוגיית המשתמש. נוצר מקומית |
 | `MS_TENANT_ID`, `MS_CLIENT_ID` | לא | רק אם מחברים Teams | זיהוי האפליקציה ב-Microsoft |
@@ -318,9 +320,9 @@ flowchart LR
 
 | תאריך | בחירה | סיבה | מה ישנה אותה |
 |---|---|---|---|
-| 27.12.2026 | Python ו-FastAPI | ולידציה מובנית, תיעוד API אוטומטי, ואותה שפה לבדיקות ול-Evals | צוות שעובד רק ב-TypeScript |
+| 28.12.2026 | Node.js ללא ספריות חיצוניות, במקום Python ו-FastAPI | החלטת מנהלת הפרויקט: ללא Python. Node.js כבר מותקן, ההדגמה, הבדיקות וה-Evals כתובים ב-JavaScript | צורך בולידציה או בתיעוד API ש-Node.js לבדו אינו נותן בנוחות |
 | 27.12.2026 | ממשק ב-JavaScript מודולרי, ללא React וללא Build | התקנה אחת והרצה בפקודה אחת | מצב מסך מורכב, או יותר ממפתח Frontend אחד |
-| 27.12.2026 | SQLite מקומית, Postgres בעתיד, דרך SQLAlchemy | הפעלה בלי להתקין שרת DB | תחילת עבודה על פריסה. אז גם הפיתוח עובר ל-Postgres |
+| 27.12.2026 | SQLite מקומית דרך `node:sqlite`, Postgres בעתיד | הפעלה בלי להתקין שרת DB | תחילת עבודה על פריסה. אז שכבת ה-DB מוחלפת והפיתוח עובר ל-Postgres |
 | 27.12.2026 | שירות אחד לממשק ול-API | עד 10 משתמשים, בלי CORS ובלי שתי פריסות | מאות משתמשים או לקוח נוסף ל-API |
 | 27.12.2026 | מדדים מחושבים, לא נשמרים | מונע מספרים סותרים, והכמויות קטנות | Dashboard שנטען ביותר משנייה |
 | 27.12.2026 | כללים מזהים, AI מנסח | עובדות ניתנות לבדיקה מדויקת, ואין המצאת נתונים | Evals שמראים שהמודל מוצא סיכונים אמיתיים שהכללים מפספסים |
