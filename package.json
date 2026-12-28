@@ -1,0 +1,10 @@
+{
+  "name": "smart-project-management-dashboard",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node src/app/main.js",
+    "test": "node --test"
+  }
+}
